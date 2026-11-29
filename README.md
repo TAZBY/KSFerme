@@ -1,6 +1,6 @@
 # KSavicoGest — KS Ferme intégrée
 
-Application web de gestion avicole multi-fermes construite avec Next.js 14, React, TypeScript, Supabase Auth et PostgreSQL. Charte : bleu marine et rouge bordeaux, touches dorées (deux thèmes commutables depuis la barre du haut).
+Application web de gestion avicole multi-fermes construite avec Next.js 15.5 (LTS), React 19, TypeScript, Supabase Auth et PostgreSQL. Charte : bleu marine et rouge bordeaux, touches dorées (deux thèmes commutables depuis la barre du haut).
 
 ## Contenu de cette version
 

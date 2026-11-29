@@ -53,7 +53,9 @@ export function FarmProvider({ children }: { children: React.ReactNode }) {
         data: { user },
       } = await s.auth.getUser()
       if (!user) {
+        // Filet de sécurité si la session a expiré : retour à la connexion.
         setFarms([])
+        window.location.replace('/login')
         return []
       }
       setEmail(user.email || '')
@@ -87,6 +89,20 @@ export function FarmProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     reload()
   }, [reload])
+
+  // Déconnexion (ou session expirée) dans cet onglet ou un autre → page de connexion.
+  useEffect(() => {
+    try {
+      const { data } = supabaseBrowser().auth.onAuthStateChange((event: string, session: unknown) => {
+        if (event === 'SIGNED_OUT' || (!session && event !== 'INITIAL_SESSION')) {
+          window.location.replace('/login')
+        }
+      })
+      return () => data.subscription.unsubscribe()
+    } catch {
+      return undefined
+    }
+  }, [])
 
   const role = farms.find((f) => f.id === farmId)?.role ?? null
   const isOwnerSomewhere = farms.some((f) => f.role === 'owner')

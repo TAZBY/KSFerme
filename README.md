@@ -4,7 +4,7 @@ Application web de gestion avicole multi-fermes construite avec Next.js 14, Reac
 
 ## Contenu de cette version
 
-- Authentification par e-mail/mot de passe Supabase, middleware de protection des pages et déconnexion.
+- Authentification par e-mail/mot de passe Supabase, middleware de protection des pages (`src/middleware.ts` : tout visiteur non connecté est redirigé vers `/login`, puis renvoyé vers la page demandée après connexion) et déconnexion.
 - Gestion multi-fermes avec création atomique d'une ferme et attribution du rôle propriétaire.
 - Modules CRUD : fermes, bâtiments, cycles d'élevage, relevés quotidiens matin/soir, types d'aliments, mouvements de stock, fournisseurs, interventions sanitaires, ponte, clients, ventes, comptes, trésorerie, investissements et membres/permissions.
 - Références aux cycles, bâtiments, fournisseurs, clients, types d'aliments et comptes proposées par listes déroulantes dans les formulaires.

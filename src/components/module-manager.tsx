@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Download, Plus, RefreshCw, Search, Trash2, Pencil, X, Save, Printer } from 'lucide-react'
 import { supabaseBrowser } from '@/lib/supabase'
-import type { ModuleDef } from '@/lib/modules'
+import { optionLabel, type Field, type ModuleDef } from '@/lib/modules'
+import { frError } from '@/lib/errors'
 import ModuleIcon from '@/components/ModuleIcon'
 import { useFarm } from '@/components/farm-context'
 import { Forbidden } from '@/components/shell'
@@ -54,10 +55,10 @@ export function ModuleManager({ module: m }: { module: ModuleDef }) {
       if (!isFarms) q = q.eq('farm_id', farm)
       q = q.order(m.order, { ascending: false }).limit(300)
       const { data, error } = await q
-      if (error) setError(error.message)
+      if (error) setError(frError(error))
       else setRows(data || [])
     } catch (e: any) {
-      setError(e.message || 'Erreur de chargement')
+      setError(frError(e, 'Erreur de chargement'))
     } finally {
       setBusy(false)
     }
@@ -100,7 +101,17 @@ export function ModuleManager({ module: m }: { module: ModuleDef }) {
     setEditing(row || null)
     const v: Record<string, any> = {}
     m.fields.forEach(
-      (f) => (v[f.key] = row?.[f.key] ?? (f.type === 'date' ? new Date().toISOString().slice(0, 10) : ''))
+      (f) => {
+        const val = row?.[f.key]
+        v[f.key] =
+          val === null || val === undefined
+            ? f.type === 'date' && !row
+              ? new Date().toISOString().slice(0, 10)
+              : ''
+            : typeof val === 'boolean'
+              ? String(val)
+              : val
+      }
     )
     setForm(v)
   }
@@ -128,7 +139,7 @@ export function ModuleManager({ module: m }: { module: ModuleDef }) {
         .storage.from('farm-documents')
         .upload(path, attachment, { upsert: false })
       if (uploadError) {
-        setError(uploadError.message)
+        setError(frError(uploadError))
         setBusy(false)
         return
       }
@@ -151,7 +162,7 @@ export function ModuleManager({ module: m }: { module: ModuleDef }) {
         ? await s.from(m.table).update(payload).eq('id', editing.id)
         : await s.from(m.table).insert(payload)
     }
-    if (result.error) setError(result.error.message)
+    if (result.error) setError(frError(result.error))
     else {
       close()
       if (isFarms && result.data) {
@@ -167,15 +178,14 @@ export function ModuleManager({ module: m }: { module: ModuleDef }) {
     if (!allowDelete) return
     if (!confirm('Supprimer définitivement cet enregistrement ?')) return
     const { error } = await db().from(m.table).delete().eq('id', row.id)
-    if (error) setError(error.message)
+    if (error) setError(frError(error))
     else load()
   }
 
   function exportCsv() {
-    const keys = m.fields.map((f) => f.key)
     const csv = [
-      keys.join(';'),
-      ...filtered.map((r) => keys.map((k) => JSON.stringify(r[k] ?? '')).join(';')),
+      m.fields.map((f) => JSON.stringify(f.label)).join(';'),
+      ...filtered.map((r) => m.fields.map((f) => JSON.stringify(display(f, r[f.key], true))).join(';')),
     ].join('\n')
     const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' })
     const a = document.createElement('a')
@@ -183,6 +193,23 @@ export function ModuleManager({ module: m }: { module: ModuleDef }) {
     a.download = `ksavicogest-${m.key}.csv`
     a.click()
     URL.revokeObjectURL(a.href)
+  }
+
+  // Valeur lisible en français : libellé de liste, nom lié, Oui/Non, date JJ/MM/AAAA.
+  function display(f: Field, value: any, forCsv = false): string {
+    const empty = forCsv ? '' : '—'
+    if (value === null || value === undefined || value === '') return empty
+    const fromList = optionLabel(f, value)
+    if (fromList) return fromList
+    const linked = relations[f.key]?.find((o) => o.id === value)
+    if (linked) return linked.name
+    if (typeof value === 'boolean') return value ? 'Oui' : 'Non'
+    if (f.type === 'date' && /^\d{4}-\d{2}-\d{2}/.test(String(value))) {
+      const [y, mo, d] = String(value).slice(0, 10).split('-')
+      return `${d}/${mo}/${y}`
+    }
+    if (f.type === 'number' && !forCsv && !isNaN(Number(value))) return Number(value).toLocaleString('fr-FR')
+    return String(value)
   }
 
   const showActions = filtered.some((r) => allowEdit(r)) || allowDelete
@@ -258,7 +285,7 @@ export function ModuleManager({ module: m }: { module: ModuleDef }) {
                 {filtered.map((r) => (
                   <tr key={r.id}>
                     {m.fields.slice(0, 6).map((f) => (
-                      <td key={f.key}>{String(r[f.key] ?? '—')}</td>
+                      <td key={f.key}>{display(f, r[f.key])}</td>
                     ))}
                     {showActions && (
                       <td>
@@ -327,8 +354,8 @@ export function ModuleManager({ module: m }: { module: ModuleDef }) {
                     >
                       <option value="">Sélectionner…</option>
                       {f.options?.map((o) => (
-                        <option key={o} value={o}>
-                          {o}
+                        <option key={o.value} value={o.value}>
+                          {o.label}
                         </option>
                       ))}
                     </select>

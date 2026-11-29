@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { supabaseBrowser } from '@/lib/supabase'
+import { frError } from '@/lib/errors'
 import { useFarm } from '@/components/farm-context'
 import { canSeeFinance, canView } from '@/lib/permissions'
 import { Bird, Egg, Wallet, Package, HeartPulse, TrendingUp, AlertTriangle } from 'lucide-react'
@@ -61,7 +62,7 @@ export default function Dashboard() {
           a.push('Vérifiez les niveaux de stock : les sorties doivent être rapprochées des réceptions.')
         setAlerts(a)
       } catch (e: any) {
-        setError(e.message || 'Erreur de chargement')
+        setError(frError(e, 'Erreur de chargement'))
       }
     })()
   }, [farmId, finance])

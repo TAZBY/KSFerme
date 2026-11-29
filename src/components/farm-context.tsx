@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { supabaseBrowser } from '@/lib/supabase'
+import { frError } from '@/lib/errors'
 import type { Role } from '@/lib/permissions'
 
 export type FarmAccess = { id: string; name: string; role: Role }
@@ -76,7 +77,7 @@ export function FarmProvider({ children }: { children: React.ReactNode }) {
       })
       return list
     } catch (e: any) {
-      setError(e?.message || 'Impossible de charger vos exploitations')
+      setError(frError(e, 'Impossible de charger vos exploitations'))
       return []
     } finally {
       setLoading(false)

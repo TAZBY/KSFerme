@@ -4,7 +4,7 @@ export type Field = {
   label: string
   type?: 'text' | 'number' | 'date' | 'select' | 'textarea' | 'email' | 'tel'
   required?: boolean
-  options?: string[]
+  options?: { value: string; label: string }[]
   step?: string
 }
 
@@ -69,7 +69,7 @@ export const modules: ModuleDef[] = [
         key: 'status',
         label: 'Statut',
         type: 'select',
-        options: ['planned', 'active', 'completed', 'archived'],
+        options: [{ value: 'planned', label: 'Planifié' }, { value: 'active', label: 'En cours' }, { value: 'completed', label: 'Terminé' }, { value: 'archived', label: 'Archivé' }],
       },
       { key: 'purchase_cost', label: 'Coût initial', type: 'number', step: '0.01' },
       { key: 'notes', label: 'Notes', type: 'textarea' },
@@ -83,13 +83,13 @@ export const modules: ModuleDef[] = [
     icon: 'activity',
     order: 'record_date',
     fields: [
-      { key: 'cycle_id', label: 'ID du cycle', required: true },
+      { key: 'cycle_id', label: 'Cycle', required: true },
       { key: 'record_date', label: 'Date', type: 'date', required: true },
       {
         key: 'period',
         label: 'Période',
         type: 'select',
-        options: ['morning', 'evening'],
+        options: [{ value: 'morning', label: 'Matin' }, { value: 'evening', label: 'Soir' }],
         required: true,
       },
       { key: 'live_count', label: 'Effectif vivant', type: 'number' },
@@ -124,15 +124,15 @@ export const modules: ModuleDef[] = [
     icon: 'package',
     order: 'movement_date',
     fields: [
-      { key: 'feed_type_id', label: 'ID type aliment', required: true },
-      { key: 'cycle_id', label: 'ID cycle' },
-      { key: 'supplier_id', label: 'ID fournisseur' },
+      { key: 'feed_type_id', label: 'Type d’aliment', required: true },
+      { key: 'cycle_id', label: 'Cycle' },
+      { key: 'supplier_id', label: 'Fournisseur' },
       { key: 'movement_date', label: 'Date', type: 'date', required: true },
       {
         key: 'movement_type',
         label: 'Mouvement',
         type: 'select',
-        options: ['receipt', 'issue', 'adjustment'],
+        options: [{ value: 'receipt', label: 'Réception' }, { value: 'issue', label: 'Sortie / distribution' }, { value: 'adjustment', label: 'Ajustement d’inventaire' }],
         required: true,
       },
       { key: 'quantity', label: 'Quantité', type: 'number', step: '0.001', required: true },
@@ -165,7 +165,7 @@ export const modules: ModuleDef[] = [
     icon: 'heart-pulse',
     order: 'planned_date',
     fields: [
-      { key: 'cycle_id', label: 'ID cycle', required: true },
+      { key: 'cycle_id', label: 'Cycle', required: true },
       { key: 'title', label: 'Intervention', required: true },
       { key: 'event_type', label: 'Type', required: true },
       { key: 'planned_date', label: 'Date prévue', type: 'date' },
@@ -180,7 +180,7 @@ export const modules: ModuleDef[] = [
         key: 'status',
         label: 'Statut',
         type: 'select',
-        options: ['planned', 'completed', 'cancelled'],
+        options: [{ value: 'planned', label: 'Prévu' }, { value: 'completed', label: 'Réalisé' }, { value: 'cancelled', label: 'Annulé' }],
       },
       { key: 'observations', label: 'Observations', type: 'textarea' },
     ],
@@ -193,7 +193,7 @@ export const modules: ModuleDef[] = [
     icon: 'egg',
     order: 'record_date',
     fields: [
-      { key: 'cycle_id', label: 'ID cycle', required: true },
+      { key: 'cycle_id', label: 'Cycle', required: true },
       { key: 'record_date', label: 'Date', type: 'date', required: true },
       { key: 'total_eggs', label: 'Œufs totaux', type: 'number' },
       { key: 'saleable_eggs', label: 'Œufs commercialisables', type: 'number' },
@@ -227,8 +227,8 @@ export const modules: ModuleDef[] = [
     icon: 'shopping-cart',
     order: 'sale_date',
     fields: [
-      { key: 'cycle_id', label: 'ID cycle' },
-      { key: 'customer_id', label: 'ID client' },
+      { key: 'cycle_id', label: 'Cycle' },
+      { key: 'customer_id', label: 'Client' },
       { key: 'sale_date', label: 'Date', type: 'date', required: true },
       { key: 'product_type', label: 'Produit vendu', required: true },
       { key: 'quantity', label: 'Quantité', type: 'number', step: '0.001', required: true },
@@ -239,7 +239,7 @@ export const modules: ModuleDef[] = [
         key: 'payment_status',
         label: 'Paiement',
         type: 'select',
-        options: ['unpaid', 'partial', 'paid'],
+        options: [{ value: 'unpaid', label: 'Non payé' }, { value: 'partial', label: 'Partiellement payé' }, { value: 'paid', label: 'Payé' }],
       },
       { key: 'reference', label: 'Référence' },
       { key: 'notes', label: 'Notes', type: 'textarea' },
@@ -257,7 +257,7 @@ export const modules: ModuleDef[] = [
       { key: 'account_type', label: 'Type', required: true },
       { key: 'opening_balance', label: 'Solde initial', type: 'number', step: '0.01' },
       { key: 'currency', label: 'Devise' },
-      { key: 'active', label: 'Actif (true/false)' },
+      { key: 'active', label: 'Actif', type: 'select', options: [{ value: 'true', label: 'Oui' }, { value: 'false', label: 'Non' }] },
     ],
   },
   {
@@ -268,14 +268,14 @@ export const modules: ModuleDef[] = [
     icon: 'wallet',
     order: 'transaction_date',
     fields: [
-      { key: 'account_id', label: 'ID compte' },
-      { key: 'cycle_id', label: 'ID cycle' },
+      { key: 'account_id', label: 'Compte' },
+      { key: 'cycle_id', label: 'Cycle' },
       { key: 'transaction_date', label: 'Date', type: 'date', required: true },
       {
         key: 'kind',
         label: 'Nature',
         type: 'select',
-        options: ['income', 'expense'],
+        options: [{ value: 'income', label: 'Recette' }, { value: 'expense', label: 'Dépense' }],
         required: true,
       },
       { key: 'category', label: 'Catégorie', required: true },
@@ -299,7 +299,7 @@ export const modules: ModuleDef[] = [
       { key: 'asset_type', label: 'Catégorie', required: true },
       { key: 'purchase_date', label: 'Date d’achat', type: 'date' },
       { key: 'purchase_cost', label: 'Coût d’acquisition', type: 'number', step: '0.01' },
-      { key: 'supplier_id', label: 'ID fournisseur' },
+      { key: 'supplier_id', label: 'Fournisseur' },
       { key: 'location', label: 'Emplacement' },
       { key: 'useful_life_years', label: 'Durée de vie (années)', type: 'number', step: '0.1' },
       { key: 'notes', label: 'Notes', type: 'textarea' },
@@ -313,14 +313,20 @@ export const modules: ModuleDef[] = [
     icon: 'user-cog',
     order: 'created_at',
     fields: [
-      { key: 'user_id', label: 'UUID utilisateur', required: true },
+      { key: 'user_id', label: 'Identifiant utilisateur (UUID)', required: true },
       {
         key: 'role',
         label: 'Rôle',
         type: 'select',
-        options: ['owner', 'farm_manager', 'agent', 'accountant', 'viewer'],
+        options: [{ value: 'owner', label: 'Propriétaire' }, { value: 'farm_manager', label: 'Responsable' }, { value: 'agent', label: 'Agent' }, { value: 'accountant', label: 'Comptable' }, { value: 'viewer', label: 'Lecteur' }],
         required: true,
       },
     ],
   },
 ]
+
+// Libellé français d'une valeur de liste (ex. 'morning' → 'Matin').
+export function optionLabel(field: Field, value: unknown): string | undefined {
+  if (value === null || value === undefined || value === '') return undefined
+  return field.options?.find((o) => o.value === String(value))?.label
+}

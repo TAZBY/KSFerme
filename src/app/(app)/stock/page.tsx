@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { supabaseBrowser } from '@/lib/supabase'
+import { frError } from '@/lib/errors'
 import { useFarm } from '@/components/farm-context'
 import { Forbidden } from '@/components/shell'
 import { Package, RefreshCw } from 'lucide-react'
@@ -19,7 +20,7 @@ export default function Stock() {
       .select('*')
       .eq('farm_id', farmId)
       .order('name')
-    if (error) setError(error.message)
+    if (error) setError(frError(error))
     else setRows(data || [])
   }
 

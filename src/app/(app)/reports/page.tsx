@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from 'react'
 import { supabaseBrowser } from '@/lib/supabase'
+import { frError } from '@/lib/errors'
 import { useFarm } from '@/components/farm-context'
 import { Forbidden } from '@/components/shell'
 import { canSeeReports } from '@/lib/permissions'
 import { Download, Printer, ChartNoAxesCombined } from 'lucide-react'
+
+const STATUS: Record<string, string> = { planned: 'Planifié', active: 'En cours', completed: 'Terminé', archived: 'Archivé' }
 
 const money = (n: number) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(n || 0)
 
@@ -24,7 +27,7 @@ export default function Reports() {
         .select('*')
         .eq('farm_id', farmId)
         .order('start_date', { ascending: false })
-      if (error) setError(error.message)
+      if (error) setError(frError(error))
       else setRows(data || [])
     })()
   }, [farmId, allowed])
@@ -33,7 +36,8 @@ export default function Reports() {
 
   function csv() {
     const keys = ['name', 'start_date', 'status', 'initial_count', 'current_count', 'sales_amount', 'sales_collected', 'cash_expenses', 'cash_income']
-    const out = [keys.join(';'), ...rows.map((r) => keys.map((k) => JSON.stringify(r[k] ?? '')).join(';'))].join('\n')
+    const heads = ['Cycle', 'Démarrage', 'Statut', 'Effectif initial', 'Effectif actuel', 'Ventes totales', 'Encaissé ventes', 'Dépenses trésorerie', 'Recettes trésorerie']
+    const out = [heads.join(';'), ...rows.map((r) => keys.map((k) => JSON.stringify(k === 'status' ? STATUS[r[k]] || r[k] : r[k] ?? '')).join(';'))].join('\n')
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob(['﻿' + out], { type: 'text/csv;charset=utf-8' }))
     a.download = 'ksavicogest-rentabilite-cycles.csv'
@@ -86,8 +90,8 @@ export default function Reports() {
                 {rows.map((r) => (
                   <tr key={r.cycle_id}>
                     <td>{r.name}</td>
-                    <td>{r.start_date}</td>
-                    <td>{r.status}</td>
+                    <td>{r.start_date ? r.start_date.split('-').reverse().join('/') : '—'}</td>
+                    <td>{STATUS[r.status] || r.status}</td>
                     <td>{r.initial_count}</td>
                     <td>{r.current_count}</td>
                     <td>{money(r.sales_amount)}</td>

@@ -14,6 +14,8 @@ import {
   Package,
   ShieldAlert,
   Eye,
+  Menu,
+  X,
 } from 'lucide-react'
 import { supabaseBrowser } from '@/lib/supabase'
 
@@ -66,6 +68,23 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const path = usePathname()
   const router = useRouter()
   const { farms, farmId, setFarmId, role, email } = useFarm()
+  // Menu mobile : le logo ouvre/ferme la barre latérale avec les libellés.
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    setMenuOpen(false) // referme après chaque navigation
+  }, [path])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
+    document.addEventListener('keydown', onKey)
+    document.body.classList.add('menu-open')
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.classList.remove('menu-open')
+    }
+  }, [menuOpen])
 
   async function logout() {
     try {
@@ -81,14 +100,24 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brandmark">KS</div>
+      {menuOpen && <div className="sidebackdrop" onClick={() => setMenuOpen(false)} aria-hidden="true" />}
+      <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
+        <button
+          type="button"
+          className="brand"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-expanded={menuOpen}
+          aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+        >
+          <div className="brandmark">
+            KS
+            <span className="brandhint">{menuOpen ? <X size={11} /> : <Menu size={11} />}</span>
+          </div>
           <div>
             <strong>KSavicoGest</strong>
             <small>KS FERME INTÉGRÉE</small>
           </div>
-        </div>
+        </button>
 
         <nav className="navgroup">
           <Link className={`navitem ${path === '/dashboard' ? 'active' : ''}`} href="/dashboard">

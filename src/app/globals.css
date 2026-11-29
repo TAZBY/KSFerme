@@ -63,7 +63,10 @@ a { color: inherit; text-decoration: none }
 /* ---------- Structure ---------- */
 .shell { display: flex; min-height: 100vh }
 .sidebar { width: 255px; background: var(--night); color: var(--sidebar-text); padding: 25px 17px; display: flex; flex-direction: column; gap: 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto }
-.brand { display: flex; align-items: center; gap: 11px; padding: 3px 8px 20px; border-bottom: 1px solid #ffffff20 }
+.brand { display: flex; align-items: center; gap: 11px; padding: 3px 8px 20px; border: 0; border-bottom: 1px solid #ffffff20; background: transparent; color: inherit; text-align: left; width: 100%; cursor: default; font: inherit }
+.brandmark { position: relative; flex-shrink: 0 }
+.brandhint { display: none }
+.sidebackdrop { display: none }
 .brandmark { width: 39px; height: 39px; border-radius: 12px; background: var(--brandmark); display: grid; place-items: center; color: #fff; font-weight: 800; font-family: Manrope }
 .brand strong { font: 800 17px Manrope; letter-spacing: -.5px; color: #fff }
 .brand small { display: block; color: var(--sidebar-muted); font-size: 10px; margin-top: 3px }
@@ -186,10 +189,21 @@ tr:hover td { background: var(--surface-2) }
 @media (max-width: 1000px) { .sidebar { width: 210px } }
 @media (max-width: 900px) { .statgrid { grid-template-columns: repeat(2, 1fr) } .quicklinks { grid-template-columns: repeat(2, 1fr) } }
 @media (max-width: 700px) {
-  .sidebar { width: 62px; padding: 18px 8px }
-  .brand { padding: 0 3px 18px }
+  .sidebar { position: fixed; left: 0; top: 0; z-index: 60; width: 62px; padding: 18px 8px; transition: width .22s ease, box-shadow .22s ease }
+  .main { margin-left: 62px }
+  .brand { padding: 0 3px 18px; cursor: pointer }
   .brand > div:last-child, .navitem span, .sidefoot { display: none }
+  .brandhint { display: grid; place-items: center; position: absolute; right: -5px; bottom: -5px; width: 18px; height: 18px; border-radius: 50%; background: var(--gold); color: var(--night); border: 2px solid var(--night) }
   .navitem { justify-content: center; padding: 12px 5px }
+
+  /* Menu ouvert par le logo : barre élargie avec libellés, par-dessus le contenu */
+  .sidebar.open { width: min(270px, 82vw); padding: 18px 14px; box-shadow: 8px 0 40px #00000059 }
+  .sidebar.open .brand > div:last-child { display: block }
+  .sidebar.open .navitem span { display: inline; white-space: nowrap }
+  .sidebar.open .navitem { justify-content: flex-start; padding: 12px }
+  .sidebar.open .sidefoot { display: block }
+  .sidebackdrop { display: block; position: fixed; inset: 0; z-index: 55; background: #0000006b; animation: fadein .2s ease }
+  body.menu-open { overflow: hidden }
   .topbar { padding: 0 14px; height: auto; min-height: 62px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px }
   .topfarm select { min-width: 0; width: 100% }
   .readonlybar { padding: 9px 14px }
@@ -208,7 +222,11 @@ tr:hover td { background: var(--surface-2) }
   .quicklinks { grid-template-columns: 1fr 1fr }
 }
 
+@keyframes fadein { from { opacity: 0 } to { opacity: 1 } }
+
 @media print {
+  .sidebackdrop { display: none !important }
+  .main { margin-left: 0 !important }
   .sidebar, .topbar, .readonlybar, .actions, .toolbar, .rowactions { display: none !important }
   .main { margin: 0 !important }
   .content { padding: 0 !important }

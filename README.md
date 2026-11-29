@@ -1,6 +1,6 @@
 # KSavicoGest — KS Ferme intégrée
 
-Application web de gestion avicole multi-fermes construite avec Next.js 14, React, TypeScript, Supabase Auth et PostgreSQL. Charte : vert émeraude, vert nuit, bordeaux et doré.
+Application web de gestion avicole multi-fermes construite avec Next.js 14, React, TypeScript, Supabase Auth et PostgreSQL. Charte : bleu marine et rouge bordeaux, touches dorées (deux thèmes commutables depuis la barre du haut).
 
 ## Contenu de cette version
 
@@ -49,12 +49,26 @@ Dans Supabase → SQL Editor, exécuter dans l'ordre :
 
 1. `supabase/migrations/001_initial_schema.sql`
 2. `supabase/migrations/002_production_features.sql`
+3. `supabase/migrations/003_roles_matrix.sql` (matrice définitive des rôles)
 
 La seconde migration ajoute le bootstrap multi-fermes, les vues de stock et de rentabilité, l'audit et le bucket privé `farm-documents` avec ses règles d'accès.
 
 Dans Authentication → Users, créer le premier utilisateur administrateur (e-mail et mot de passe). Il pourra ensuite se connecter à l'application, ouvrir **Fermes** et créer `KS Ferme intégrée`. Cette création appelle `create_farm_with_owner` qui attribue automatiquement le rôle `owner`.
 
 Pour ajouter un utilisateur : créer d'abord son compte dans Supabase Auth, puis ouvrir **Utilisateurs & rôles** et renseigner son UUID et son rôle dans la ferme. Les rôles disponibles sont `owner`, `farm_manager`, `agent`, `accountant`, `viewer`. L'UUID se trouve dans Authentication → Users. Les règles RLS de PostgreSQL restent l'autorité finale d'accès.
+
+### Matrice des rôles (migration 003 + `src/lib/permissions.ts`)
+
+| Fonctionnalité | Owner | Responsable (`farm_manager`) | Agent | Comptable (`accountant`) | Viewer |
+|---|---|---|---|---|---|
+| Consulter | Oui | Oui | Oui (hors finance) | Oui | Oui |
+| Ajouter / modifier | Oui | Oui (hors finance) | Saisies terrain : suivi quotidien, aliments, santé, ponte | Fournisseurs, clients, ventes, trésorerie, investissements | Non |
+| Supprimer | Oui | Non | Non | Non | Non |
+| Gestion financière | Oui | Lecture | Non | Oui | Lecture |
+| Utilisateurs & rôles | Oui | Non | Non | Non | Non |
+| Exports et rapports | Oui | Oui | Limité (modules consultables, pas de rentabilité) | Oui | Oui |
+
+L'interface masque les menus et boutons non autorisés ; la base refuse de toute façon les opérations interdites. Le rôle affiché est celui de l'exploitation sélectionnée en haut de page.
 
 ## Stockage des justificatifs
 

@@ -15,7 +15,6 @@ import {
   Users,
   Wallet,
   UserCog,
-  CircleHelp,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -46,7 +45,7 @@ export default function ModuleIcon({
   size = 20,
   className,
 }: ModuleIconProps) {
-  const Icon = iconMap[name] ?? CircleHelp
+  const Icon = iconMap[name] ?? Package
 
-  return <Icon size={size} className={className} aria-hidden="true" />
+  return <Icon size={size} className={className} />
 }
